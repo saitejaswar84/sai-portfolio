@@ -16,7 +16,7 @@ const SUGGESTIONS = [
 ];
 
 const GREETING =
-  'Hi! I’m Sai’s AI assistant. Ask me anything about his experience, projects, or skills, like his work on RAG systems, fraud detection, or MLOps.';
+  'Hi! I’m Sai’s assistant. I answer questions about his resume and work: his experience, projects, skills, and background. Try asking about his RAG work, fraud detection, or tech stack.';
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);
@@ -204,7 +204,7 @@ export default function ChatWidget() {
                   </button>
                 </form>
                 <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-wide text-black">
-                  AI responses may contain mistakes. Verify important details.
+                  Answers cover Sai’s resume and work only. For anything else, email him.
                 </p>
               </div>
             </motion.div>

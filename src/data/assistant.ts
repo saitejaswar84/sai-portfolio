@@ -14,6 +14,16 @@ interface Intent {
 // Ordered most-specific first so ties resolve to the more precise topic.
 const INTENTS: Intent[] = [
   {
+    keys: ['why gpt', 'why use', 'why choose', 'why pick', 'why did you', 'why that', 'which model', 'model choice', 'why not', 'tradeoff', 'trade-off', 'why go with'],
+    answer:
+      "I pick models based on the task, not hype. For the enterprise RAG work at Amex, GPT-4 gave the best quality for complex reasoning over customer records, so it earned its cost there. For cheaper or faster paths I'll drop to smaller or open models, and honestly sometimes a well-tuned gradient booster beats an LLM entirely. The call is always accuracy vs latency vs cost for that specific problem.",
+  },
+  {
+    keys: ['salary', 'compensation', 'ctc', 'pay', 'visa', 'sponsor', 'sponsorship', 'notice period', 'age', 'married', 'personal', 'expected', 'relocat package'],
+    answer:
+      `That one is best discussed with Sai directly, email ${EMAIL}. Here I mostly cover his professional background, experience, projects, and skills.`,
+  },
+  {
     keys: ['rag', 'llm', 'llms', 'generative', 'genai', 'gen ai', 'language model', 'vector', 'embedding', 'langchain', 'gpt', 'retrieval'],
     answer:
       "Most of my RAG work is at American Express, where I built retrieval over 15M+ customer interaction records with GPT-4, LangChain, Pinecone, and ChromaDB, which cut analyst research time by 45%. I also run multi-agent setups with LangChain orchestration, and I've fine-tuned LLaMA models with LoRA for domain-specific tasks. The part I care about most is getting retrieval right: chunking, embedding quality, and reranking matter more than which model you pick.",
@@ -103,7 +113,7 @@ const GREETING_REPLY =
 const THANKS_REPLY = "Anytime. If you want to go deeper on anything, just ask, or reach Sai directly at " + EMAIL + '.';
 
 const FALLBACK =
-  `I can tell you about my experience at American Express, Infosys, or Hexaware, my projects, my tech stack, MLOps, fraud detection, or how to get in touch. What would you like to know? For anything outside my work, email ${EMAIL}.`;
+  `I'm not sure I have a good answer for that one. I'm focused on Sai's resume and work, so I can cover his experience at American Express, Infosys, or Hexaware, his projects, tech stack, MLOps, fraud detection, education, or how to reach him. Try one of those, or email ${EMAIL} for anything else.`;
 
 export function answer(question: string): string {
   const q = question.toLowerCase().trim();
