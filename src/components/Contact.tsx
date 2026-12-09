@@ -1,4 +1,4 @@
-import { Mail, Phone, Linkedin, Sparkles, MapPin, Star } from 'lucide-react';
+import { Mail, Phone, Sparkles, MapPin, Star } from 'lucide-react';
 import { Container, Reveal } from './primitives';
 import { profile } from '../data/resume';
 
@@ -49,7 +49,7 @@ export default function Contact() {
             </button>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-3">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2">
             <a
               href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`}
               className="card-lift flex items-center gap-3 border-4 border-black bg-white p-5 shadow-[6px_6px_0px_0px_#000] hover:shadow-[9px_9px_0px_0px_#000]"
@@ -60,20 +60,6 @@ export default function Contact() {
               <div>
                 <div className="text-xs font-black uppercase tracking-widest">Phone</div>
                 <div className="text-sm font-bold">{profile.phone}</div>
-              </div>
-            </a>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="card-lift flex items-center gap-3 border-4 border-black bg-white p-5 shadow-[6px_6px_0px_0px_#000] hover:shadow-[9px_9px_0px_0px_#000]"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center border-4 border-black bg-neo-muted">
-                <Linkedin size={20} strokeWidth={3} />
-              </span>
-              <div>
-                <div className="text-xs font-black uppercase tracking-widest">LinkedIn</div>
-                <div className="text-sm font-bold">Connect</div>
               </div>
             </a>
             <div className="flex items-center gap-3 border-4 border-black bg-white p-5 shadow-[6px_6px_0px_0px_#000]">

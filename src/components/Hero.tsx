@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Sparkles, FileText, MapPin, Star } from 'lucide-react';
+import { ArrowRight, Sparkles, MapPin, Star } from 'lucide-react';
 import { Container } from './primitives';
 import { profile, stats } from '../data/resume';
 
@@ -115,15 +115,6 @@ export default function Hero() {
               strokeWidth={3}
               className="transition-transform duration-100 group-hover:translate-x-1"
             />
-          </a>
-          <a
-            href="/Sai-Tejaswar-Reddy-Dalli-Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-14 items-center gap-2 border-b-4 border-transparent px-2 text-sm font-black uppercase tracking-wide text-black transition-all duration-100 hover:border-black"
-          >
-            <FileText size={18} strokeWidth={3} />
-            Resume
           </a>
         </motion.div>
 

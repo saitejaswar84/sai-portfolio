@@ -27,7 +27,6 @@ Role: AI/ML Engineer (~5 years)
 Location: California, USA (open to relocation)
 Email: tejaswar8484@gmail.com
 Phone: +1 (562) 666-1626
-LinkedIn: linkedin.com/in/tejaswar-reddy
 
 Summary: AI/ML Engineer with ~5 years building scalable ML, generative AI, and data-driven systems across financial services and enterprise. Works end to end: fine-tuning LLMs, designing RAG pipelines, and shipping governed, monitored models in production with CI/CD. Skilled in Python, TensorFlow, PyTorch, XGBoost, LLMs, RAG, LangChain, AWS, and GCP.
 
