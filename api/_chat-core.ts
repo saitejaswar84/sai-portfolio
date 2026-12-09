@@ -79,10 +79,28 @@ export async function streamChat(opts: {
     if (!response.ok || !response.body) {
       const errText = (await response.text().catch(() => '')) || '';
       console.error(`[chat] groq ${response.status} ${model}: ${errText.slice(0, 400)}`);
-      // TEMP diagnostic: surface the upstream status (200 so the browser shows it).
+      // TEMP diagnostic: on a model error, list the models this key can use.
+      let avail = '';
+      if (response.status === 404) {
+        try {
+          const mr = await fetch('https://api.groq.com/openai/v1/models', {
+            headers: { Authorization: `Bearer ${apiKey}` },
+          });
+          const mj: any = await mr.json();
+          avail =
+            ' || AVAILABLE(' +
+            mr.status +
+            '): ' +
+            (Array.isArray(mj?.data)
+              ? mj.data.map((m: any) => m.id).join(', ')
+              : JSON.stringify(mj).slice(0, 300));
+        } catch {
+          avail = ' || models fetch threw';
+        }
+      }
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.write(`DEBUG upstream Groq ${response.status} model=${model}: ${errText.slice(0, 300)}`);
+      res.write(`DEBUG Groq ${response.status} model=${model}: ${errText.slice(0, 180)}${avail}`);
       res.end();
       return;
     }
