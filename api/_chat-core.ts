@@ -79,9 +79,11 @@ export async function streamChat(opts: {
     if (!response.ok || !response.body) {
       const errText = (await response.text().catch(() => '')) || '';
       console.error(`[chat] groq ${response.status} ${model}: ${errText.slice(0, 400)}`);
-      // Signal failure so the browser falls back to the scripted assistant.
-      res.statusCode = 502;
-      res.end('upstream error');
+      // TEMP diagnostic: surface the upstream status (200 so the browser shows it).
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.write(`DEBUG upstream Groq ${response.status} model=${model}: ${errText.slice(0, 300)}`);
+      res.end();
       return;
     }
 
@@ -119,7 +121,10 @@ export async function streamChat(opts: {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     console.error(`[chat] stream failed (${model}): ${message}`);
-    res.statusCode = 502;
-    res.end('stream error');
+    // TEMP diagnostic: surface the exception (200 so the browser shows it).
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.write(`DEBUG exception model=${model}: ${message}`);
+    res.end();
   }
 }
