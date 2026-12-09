@@ -41,36 +41,69 @@ export default function ChatWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, busy]);
 
+  function updateLast(content: string) {
+    setMessages((m) => {
+      const copy = [...m];
+      copy[copy.length - 1] = { role: 'assistant', content };
+      return copy;
+    });
+  }
+
+  // Reveal a locally-resolved (scripted) answer word by word so the fallback
+  // still feels like a live assistant.
+  async function revealLocal(question: string) {
+    const words = answer(question).split(' ');
+    let acc = '';
+    for (let i = 0; i < words.length; i++) {
+      acc += (i ? ' ' : '') + words[i];
+      updateLast(acc);
+      await new Promise((r) => setTimeout(r, 16 + Math.random() * 22));
+    }
+  }
+
   async function send(text: string) {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
 
-    setMessages((m) => [...m, { role: 'user', content: trimmed }]);
+    const next: Msg[] = [...messages, { role: 'user', content: trimmed }];
+    setMessages(next);
     setInput('');
     setBusy(true);
-
-    // Resolve the answer locally (no backend), then reveal it word by word
-    // so it still feels like a live assistant.
-    const full = answer(trimmed);
     setMessages((m) => [...m, { role: 'assistant', content: '' }]);
 
-    // Brief pause so the typing indicator shows first.
-    await new Promise((r) => setTimeout(r, 320));
-
-    const words = full.split(' ');
-    let acc = '';
-    for (let i = 0; i < words.length; i++) {
-      acc += (i ? ' ' : '') + words[i];
-      const current = acc;
-      setMessages((m) => {
-        const copy = [...m];
-        copy[copy.length - 1] = { role: 'assistant', content: current };
-        return copy;
+    // Try the real AI first (Groq via /api/chat). If the key is unset, the
+    // service errors, or we're local without the function, fall back to the
+    // built-in scripted assistant so the chat is never broken.
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: next }),
       });
-      await new Promise((r) => setTimeout(r, 16 + Math.random() * 22));
-    }
+      const ct = res.headers.get('content-type') || '';
 
-    setBusy(false);
+      if (res.ok && res.body && ct.includes('text/plain')) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let acc = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          acc += decoder.decode(value, { stream: true });
+          if (acc.trim()) updateLast(acc);
+        }
+        if (acc.trim()) {
+          setBusy(false);
+          return;
+        }
+      }
+      // Non-streaming response (503/502, or Vite's HTML SPA fallback) -> scripted.
+      await revealLocal(trimmed);
+    } catch {
+      await revealLocal(trimmed);
+    } finally {
+      setBusy(false);
+    }
   }
 
   const showGreeting = messages.length === 0;
