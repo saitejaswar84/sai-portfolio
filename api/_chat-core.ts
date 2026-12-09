@@ -69,8 +69,8 @@ export async function streamChat(opts: {
       body: JSON.stringify({
         model,
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
-        max_tokens: 1024,
-        temperature: 0.5,
+        max_tokens: 260,
+        temperature: 0.55,
         top_p: 0.95,
         stream: true,
       }),
