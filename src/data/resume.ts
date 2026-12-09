@@ -43,8 +43,8 @@ export const experience: Experience[] = [
     company: 'American Express',
     location: 'USA',
     role: 'AI Engineer',
-    period: 'Aug 2025 - Present',
-    current: true,
+    period: 'Aug 2025 - Oct 2026',
+    current: false,
     highlights: [
       'Built enterprise-grade AI solutions using GPT-4, LangChain, and RAG with Pinecone and ChromaDB, enabling real-time retrieval across 15M+ customer interaction records and cutting analyst research time by 45%.',
       'Engineered fine-tuned transformer models with TensorFlow and LlamaIndex to automate fraud-risk classification and support workflows, improving prediction accuracy by 28% and reducing manual case handling by 35%.',

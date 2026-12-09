@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, X, ArrowUp, Bot } from 'lucide-react';
+import { answer } from '../data/assistant';
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -44,58 +45,32 @@ export default function ChatWidget() {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
 
-    const next: Msg[] = [...messages, { role: 'user', content: trimmed }];
-    setMessages(next);
+    setMessages((m) => [...m, { role: 'user', content: trimmed }]);
     setInput('');
     setBusy(true);
 
-    // placeholder assistant message we stream into
+    // Resolve the answer locally (no backend), then reveal it word by word
+    // so it still feels like a live assistant.
+    const full = answer(trimmed);
     setMessages((m) => [...m, { role: 'assistant', content: '' }]);
 
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: next }),
-      });
+    // Brief pause so the typing indicator shows first.
+    await new Promise((r) => setTimeout(r, 320));
 
-      if (!res.ok || !res.body) {
-        const errText = (await res.text().catch(() => '')) || 'The AI service is unavailable.';
-        setMessages((m) => {
-          const copy = [...m];
-          copy[copy.length - 1] = { role: 'assistant', content: `⚠️ ${errText}` };
-          return copy;
-        });
-        setBusy(false);
-        return;
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let acc = '';
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        acc += decoder.decode(value, { stream: true });
-        setMessages((m) => {
-          const copy = [...m];
-          copy[copy.length - 1] = { role: 'assistant', content: acc };
-          return copy;
-        });
-      }
-    } catch {
+    const words = full.split(' ');
+    let acc = '';
+    for (let i = 0; i < words.length; i++) {
+      acc += (i ? ' ' : '') + words[i];
+      const current = acc;
       setMessages((m) => {
         const copy = [...m];
-        copy[copy.length - 1] = {
-          role: 'assistant',
-          content:
-            '⚠️ Couldn’t reach the AI service. If you’re running locally, start it with `npm run dev` (or `vercel dev`) and make sure NVIDIA_API_KEY is set.',
-        };
+        copy[copy.length - 1] = { role: 'assistant', content: current };
         return copy;
       });
-    } finally {
-      setBusy(false);
+      await new Promise((r) => setTimeout(r, 16 + Math.random() * 22));
     }
+
+    setBusy(false);
   }
 
   const showGreeting = messages.length === 0;

@@ -1,8 +1,8 @@
 # Sai Tejaswar Reddy Dalli — Portfolio
 
-A modern, single-page portfolio for an AI/ML Engineer, featuring an **AI chat assistant** (powered by **GLM 5.2** via NVIDIA) that answers visitors' questions about Sai's experience, projects, and skills — grounded in his resume.
+A modern, single-page portfolio for an AI/ML Engineer, featuring a built-in **chat assistant** that answers visitors' questions about Sai's experience, projects, and skills.
 
-Built with **React 19 + Vite + Tailwind CSS v4 + Framer Motion**. The chat runs on a serverless function so your API key never reaches the browser.
+Built with **React 19 + Vite + Tailwind CSS v4 + Framer Motion** in a neo-brutalist style. The assistant runs **entirely in the browser** — no API key, no backend, no cost, and it can't go down.
 
 ---
 
@@ -10,43 +10,24 @@ Built with **React 19 + Vite + Tailwind CSS v4 + Framer Motion**. The chat runs 
 
 ```bash
 npm install
-
-# 1. Add your NVIDIA API key so the AI chat works
-cp .env.example .env
-#    then edit .env and set NVIDIA_API_KEY=nvapi-...
-
-npm run dev          # http://localhost:5173 — chat works locally via a dev middleware
-```
-
-Don't have a key yet? The site still runs perfectly — the chat will just show a friendly
-"set NVIDIA_API_KEY" message until you add one. Get a key at
-<https://build.nvidia.com> (open the GLM 5.2 model → "Get API Key").
-
-```bash
+npm run dev          # http://localhost:5173
 npm run build        # type-check + production build to /dist
-npm run preview      # preview the production build (static only — no chat)
+npm run preview      # preview the production build
 ```
 
-> `npm run preview` serves the static build but does **not** run the serverless chat
-> function. To test the chat against the production-style API locally, use the Vercel CLI:
-> `npm i -g vercel && vercel dev`.
+That's it — there's nothing to configure. The chat works out of the box because it's client-side.
 
 ---
 
 ## Deploy to Vercel (recommended)
 
-The project is preconfigured for Vercel — the static site is served from `/dist` and
-`api/chat.ts` runs as a serverless function.
+The project is a fully static Vite site, so any static host works.
 
 1. Push this folder to a GitHub repo.
 2. Import it at <https://vercel.com/new> (framework auto-detects as **Vite**).
-3. In **Project → Settings → Environment Variables**, add:
-   - `NVIDIA_API_KEY` = your key
-   - *(optional)* `CHAT_MODEL` = `z-ai/glm-5.2` (default)
-4. Deploy. Done.
+3. Deploy. Done — no environment variables needed.
 
-Other hosts (Netlify, Cloudflare) work too — you'd port `api/chat.ts` to their function
-format. The chat logic lives in `api/_chat-core.ts` and is host-agnostic.
+Netlify, Cloudflare Pages, or GitHub Pages work the same way.
 
 ---
 
@@ -56,40 +37,35 @@ Everything is data-driven — you rarely need to touch the components.
 
 | What | Where |
 | --- | --- |
-| Your name, role, tagline, contact info, **LinkedIn URL** | `src/data/resume.ts` → `profile` |
+| Your name, role, tagline, contact info, LinkedIn URL | `src/data/resume.ts` → `profile` |
 | Headline stats | `src/data/resume.ts` → `stats` |
 | Experience, projects, skills, education, certifications | `src/data/resume.ts` |
-| What the AI assistant knows / how it replies | `api/_resume-context.ts` |
+| What the chat assistant can answer | `src/data/assistant.ts` |
 | Colors & fonts (theme tokens) | `src/index.css` → `@theme` |
 | Resume PDF (the "Resume" button links here) | `public/Sai-Tejaswar-Reddy-Dalli-Resume.pdf` |
 
-> ⚠️ Update `profile.linkedin` in `src/data/resume.ts` — it's set to a placeholder.
-
-If you change the resume facts in `src/data/resume.ts`, mirror them in
-`api/_resume-context.ts` so the AI chat stays accurate (it reads from that file, not the UI).
-
 ---
 
-## How the AI chat works
+## How the chat works
 
-- The browser POSTs the conversation to `/api/chat`.
-- The serverless function (`api/chat.ts`) calls **GLM 5.2** through NVIDIA's
-  OpenAI-compatible endpoint with a system prompt built from `api/_resume-context.ts`,
-  and **streams** the reply back token-by-token.
-- Your `NVIDIA_API_KEY` stays server-side. History is capped per request to bound cost.
-- Default model is `z-ai/glm-5.2`; override with the `CHAT_MODEL` env var.
+- No network calls. When a visitor sends a message, `src/data/assistant.ts` scores it
+  against a set of intents (RAG/LLMs, fraud detection, each company, projects, MLOps,
+  education, contact, and so on) and returns the best-fit answer, written in Sai's voice
+  and grounded in the resume data.
+- The reply is revealed word-by-word in `ChatWidget.tsx` so it still feels like a live
+  assistant, but it's instant and always available.
+- To add or edit answers, edit the `INTENTS` array (and `FALLBACK`) in
+  `src/data/assistant.ts`.
 
 ## Project structure
 
 ```
-api/
-  chat.ts             # Vercel serverless function (POST /api/chat)
-  _chat-core.ts       # shared, host-agnostic streaming logic
-  _resume-context.ts  # system prompt grounding the assistant
 src/
-  components/         # Nav, Hero, About, Experience, Projects, Skills, Education, Contact, ChatWidget…
-  data/resume.ts      # all editable content
+  components/         # Nav, Hero, Marquee, About, Experience, Projects, Skills, Education, Contact, ChatWidget…
+  data/
+    resume.ts         # all editable content
+    assistant.ts      # client-side chat assistant (intents + answers)
   index.css           # Tailwind v4 theme + base styles
-vite.config.ts        # Vite + Tailwind + dev /api/chat middleware
-vercel.json           # deploy config
+vite.config.ts        # Vite + Tailwind
+vercel.json           # deploy config (static)
 ```
