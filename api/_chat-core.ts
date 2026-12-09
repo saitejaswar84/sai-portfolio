@@ -20,7 +20,7 @@ interface ResLike {
 }
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile';
+const DEFAULT_MODEL = 'llama-3.1-8b-instant';
 const MAX_HISTORY = 12;
 const MAX_CHARS = 4000;
 
