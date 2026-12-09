@@ -20,7 +20,7 @@ interface ResLike {
 }
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_MODEL = 'llama-3.1-8b-instant';
+const DEFAULT_MODEL = 'openai/gpt-oss-20b';
 const MAX_HISTORY = 12;
 const MAX_CHARS = 4000;
 
@@ -79,29 +79,9 @@ export async function streamChat(opts: {
     if (!response.ok || !response.body) {
       const errText = (await response.text().catch(() => '')) || '';
       console.error(`[chat] groq ${response.status} ${model}: ${errText.slice(0, 400)}`);
-      // TEMP diagnostic: on a model error, list the models this key can use.
-      let avail = '';
-      if (response.status === 404) {
-        try {
-          const mr = await fetch('https://api.groq.com/openai/v1/models', {
-            headers: { Authorization: `Bearer ${apiKey}` },
-          });
-          const mj: any = await mr.json();
-          avail =
-            ' || AVAILABLE(' +
-            mr.status +
-            '): ' +
-            (Array.isArray(mj?.data)
-              ? mj.data.map((m: any) => m.id).join(', ')
-              : JSON.stringify(mj).slice(0, 300));
-        } catch {
-          avail = ' || models fetch threw';
-        }
-      }
-      res.statusCode = 200;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.write(`DEBUG Groq ${response.status} model=${model}: ${errText.slice(0, 180)}${avail}`);
-      res.end();
+      // Signal failure so the browser falls back to the scripted assistant.
+      res.statusCode = 502;
+      res.end('upstream error');
       return;
     }
 
@@ -139,10 +119,7 @@ export async function streamChat(opts: {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     console.error(`[chat] stream failed (${model}): ${message}`);
-    // TEMP diagnostic: surface the exception (200 so the browser shows it).
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.write(`DEBUG exception model=${model}: ${message}`);
-    res.end();
+    res.statusCode = 502;
+    res.end('stream error');
   }
 }
